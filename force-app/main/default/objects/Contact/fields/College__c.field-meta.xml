@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>College__c</fullName>
+    <label>College</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Engineering</fullName>
+                <default>false</default>
+                <label>Engineering</label>
+            </value>
+            <value>
+                <fullName>Arts &amp; Sciences</fullName>
+                <default>false</default>
+                <label>Arts &amp; Sciences</label>
+            </value>
+            <value>
+                <fullName>CALS</fullName>
+                <default>false</default>
+                <label>CALS</label>
+            </value>
+            <value>
+                <fullName>Hotel Administration</fullName>
+                <default>false</default>
+                <label>Hotel Administration</label>
+            </value>
+            <value>
+                <fullName>ILR</fullName>
+                <default>false</default>
+                <label>ILR</label>
+            </value>
+            <value>
+                <fullName>Human Ecology</fullName>
+                <default>false</default>
+                <label>Human Ecology</label>
+            </value>
+            <value>
+                <fullName>AAP</fullName>
+                <default>false</default>
+                <label>AAP</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

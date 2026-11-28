@@ -40,7 +40,7 @@ The point: **the model decides what to do; your code decides what's allowed.**
 
 ## Setup on your Chromebook (Linux terminal)
 
-### 1. Python
+### 1. Pythons
 ```bash
 sudo apt update && sudo apt install -y python3-venv python3-pip
 cd ~/ai-list-builder            # wherever you unzipped this

@@ -19,7 +19,7 @@ GOOD = [
     "Events_Attended__c INCLUDES ('Fall Open House', 'Homecoming')",
     "College__c IN ('Arts & Sciences', 'ILR') AND Class_Year__c >= 2027",
     "LastName LIKE 'O''Brien%'",
-    "NOT (MailingState = 'NY') AND Events_Attended__c = null",
+    "NOT (MailingStateCode = 'NY') AND Events_Attended__c = null",
     "College__c = 'Select Committee; DELETE'",  # keywords inside a value are just text
 ]
 
@@ -67,6 +67,8 @@ class FakeSF:
             {"name": "College__c", "label": "College", "type": "picklist",
              "picklistValues": [{"value": "ILR", "active": True}, {"value": "Old", "active": False}]},
             {"name": "Birthdate", "label": "Birthdate", "type": "date", "picklistValues": []},
+            {"name": "MailingStateCode", "label": "Mailing State Code", "type": "picklist",
+             "picklistValues": [{"value": "NY", "active": True}, {"value": "ON", "active": True}]},
         ]})
         self.Marketing_List__c = SimpleNamespace(create=self._create)
         self.bulk = SimpleNamespace(Marketing_List_Member__c=SimpleNamespace(insert=self._insert))
@@ -92,8 +94,9 @@ class FakeSF:
 
 def test_schema_hides_disallowed_fields_and_inactive_values():
     schema = ToolRunner(FakeSF(), confirm=None).run("get_schema", {})
-    assert [f["name"] for f in schema["fields"]] == ["College__c"]
+    assert [f["name"] for f in schema["fields"]] == ["College__c", "MailingStateCode"]
     assert schema["fields"][0]["values"] == ["ILR"]
+    assert "values" not in schema["fields"][1] and "NY" in schema["fields"][1]["note"]
 
 
 def test_preview_returns_count_and_sample():

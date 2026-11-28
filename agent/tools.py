@@ -15,6 +15,11 @@ from .guardrails import ALLOWED_FIELDS, GuardrailError, build_query, validate_wh
 MAX_LIST_SIZE = 5000
 SAMPLE_SIZE = 5
 
+CODE_FIELDS = {
+    "MailingStateCode": "Two-letter state or province code, for example 'NY' or 'CA'.",
+    "MailingCountryCode": "Two-letter ISO country code, for example 'US' or 'CA'.",
+}
+
 TOOL_DEFINITIONS = [
     {
         "name": "get_schema",
@@ -109,9 +114,14 @@ class ToolRunner:
                 if f["name"] not in ALLOWED_FIELDS:
                     continue
                 entry = {"name": f["name"], "label": f["label"], "type": f["type"]}
-                values = [p["value"] for p in f.get("picklistValues", []) if p.get("active")]
-                if values:
-                    entry["values"] = values
+                if f["name"] in CODE_FIELDS:
+                    # These picklists hold every state and country in the world.
+                    # A hint is enough and keeps the prompt small.
+                    entry["note"] = CODE_FIELDS[f["name"]]
+                else:
+                    values = [p["value"] for p in f.get("picklistValues", []) if p.get("active")]
+                    if values:
+                        entry["values"] = values
                 fields.append(entry)
             self._schema_cache = {"object": "Contact", "fields": fields}
         return self._schema_cache

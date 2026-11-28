@@ -40,8 +40,9 @@ def make_contacts(n=300):
             "FirstName": first,
             "LastName": last,
             "Email": f"{first.lower()}.{last.lower()}{i}@example.edu",
-            "MailingState": rng.choice(STATES),
-            "MailingCountry": "United States",
+            # Code fields, because new orgs have State and Country picklists turned on.
+            "MailingStateCode": rng.choice(STATES),
+            "MailingCountryCode": "US",
             "College__c": rng.choice(COLLEGES),
             "Student_Level__c": level,
             "Class_Year__c": year,

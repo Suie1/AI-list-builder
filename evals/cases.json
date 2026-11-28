@@ -12,7 +12,7 @@
   {"id": "negation-1", "request": "Undergrads who have never attended any event",
    "expected": "Student_Level__c = 'Undergraduate' AND Events_Attended__c = null"},
   {"id": "location-1", "request": "Alumni living outside New York State",
-   "expected": "Student_Level__c = 'Alumni' AND MailingState != 'NY'"},
+   "expected": "Student_Level__c = 'Alumni' AND MailingStateCode != 'NY'"},
   {"id": "year-1", "request": "Undergrads graduating in 2027 or 2028 from CALS or Human Ecology",
    "expected": "Student_Level__c = 'Undergraduate' AND Class_Year__c IN (2027, 2028) AND College__c IN ('CALS', 'Human Ecology')"},
   {"id": "nickname-1", "request": "ILR and A&S grad students",

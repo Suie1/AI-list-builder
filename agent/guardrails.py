@@ -14,8 +14,8 @@ ALLOWED_FIELDS = {
     "FirstName",
     "LastName",
     "Email",
-    "MailingState",
-    "MailingCountry",
+    "MailingStateCode",    # two-letter code, such as NY (State and Country picklists)
+    "MailingCountryCode",  # two-letter code, such as US
     "College__c",
     "Student_Level__c",
     "Class_Year__c",

@@ -10,7 +10,7 @@ import pytest
 
 from agent.core import ListBuilderAgent
 from agent.guardrails import GuardrailError, build_query, validate_where_clause
-from agent.tools import ToolRunner
+from agent.tools import DEFERRED, ToolRunner
 
 # guardrails
 
@@ -130,9 +130,21 @@ def test_create_after_approval():
     sf = FakeSF(n=3)
     r = ToolRunner(sf, confirm=lambda prompt: True).run(
         "create_marketing_list", {"name": "ILR list", "description": "ILR", "where_clause": "College__c = 'ILR'"})
-    assert r == {"list_id": "a01LIST", "members_added": 3, "members_failed": 0}
+    assert r == {"list_id": "a01LIST", "name": "ILR list", "members_added": 3, "members_failed": 0}
     assert sf.created[0]["Source_Filter__c"] == "College__c = 'ILR'"
     assert sf.members[0] == {"Marketing_List__c": "a01LIST", "Contact__c": "0030"}
+
+
+def test_deferred_create_waits_for_button():
+    sf = FakeSF(n=3)
+    runner = ToolRunner(sf, confirm=DEFERRED)
+    r = runner.run("create_marketing_list",
+                   {"name": "ILR list", "description": "ILR", "where_clause": "College__c = 'ILR'"})
+    assert r["status"] == "awaiting_approval" and r["count"] == 3
+    assert sf.created == []  # nothing written until the button is clicked
+    done = runner.approve_pending()
+    assert done["members_added"] == 3 and runner.pending is None
+    assert runner.approve_pending()["error"].startswith("There is nothing")
 
 
 def test_create_refuses_oversized_list():

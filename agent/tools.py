@@ -14,6 +14,7 @@ from .guardrails import ALLOWED_FIELDS, GuardrailError, build_query, validate_wh
 
 MAX_LIST_SIZE = 5000
 SAMPLE_SIZE = 5
+DEFERRED = "deferred"  # approval comes later, from a button in the web UI
 
 CODE_FIELDS = {
     "MailingStateCode": "Two-letter state or province code, for example 'NY' or 'CA'.",
@@ -75,13 +76,15 @@ class ToolRunner:
     """Runs tool calls against Salesforce.
 
     sf:      a simple_salesforce.Salesforce connection (or a test double)
-    confirm: a function that asks a person yes/no and returns True or False.
-             If it's None, writing is turned off (used by the evals).
+    confirm: a function that asks a person yes/no and returns True or False;
+             DEFERRED, so a web page can approve later with approve_pending();
+             or None, which turns writing off (used by the evals).
     """
 
-    def __init__(self, sf, confirm: Callable[[str], bool] | None):
+    def __init__(self, sf, confirm: Callable[[str], bool] | str | None):
         self.sf = sf
         self.confirm = confirm
+        self.pending: dict | None = None  # a list waiting for the web UI's button
         self.log: list[dict] = []  # every call, for evals and your write-up
         self._schema_cache = None
 
@@ -146,14 +149,17 @@ class ToolRunner:
         if self.confirm is None:
             return {"error": "Creating lists is turned off in this mode."}
         name = name.strip()[:80] or "Untitled list"
-
-        count = self.sf.query(build_query(where, select="COUNT()"))["totalSize"]
-        if count == 0:
-            return {"error": "No contacts match, so no list was created."}
-        if count > MAX_LIST_SIZE:
-            return {"error": f"{count} contacts match. The limit is {MAX_LIST_SIZE}; narrow the filter."}
+        count = self._checked_count(where)
 
         # The model can ask to write, but only a person can approve it.
+        if self.confirm == DEFERRED:
+            # Web UI: park the request and let a button approve it later.
+            self.pending = {"name": name, "description": description, "where_clause": where, "count": count}
+            return {
+                "status": "awaiting_approval",
+                "count": count,
+                "message": "Nothing is created yet. Ask the user to review it and click Create list.",
+            }
         prompt = (
             f"\nCreate list '{name}' with {count} contacts?\n"
             f"  Filter: {where}\n"
@@ -161,7 +167,28 @@ class ToolRunner:
         )
         if not self.confirm(prompt):
             return {"error": "The user declined. Nothing was created."}
+        return self._create(name, description, where)
 
+    def approve_pending(self) -> dict:
+        """Called by the web UI's Create list button, never by the model."""
+        p, self.pending = self.pending, None
+        if p is None:
+            return {"error": "There is nothing waiting for approval."}
+        try:
+            self._checked_count(p["where_clause"])  # data may have changed since the preview
+            return self._create(p["name"], p["description"], p["where_clause"])
+        except Exception as e:
+            return {"error": str(e)}
+
+    def _checked_count(self, where: str) -> int:
+        count = self.sf.query(build_query(where, select="COUNT()"))["totalSize"]
+        if count == 0:
+            raise GuardrailError("No contacts match, so no list was created.")
+        if count > MAX_LIST_SIZE:
+            raise GuardrailError(f"{count} contacts match. The limit is {MAX_LIST_SIZE}; narrow the filter.")
+        return count
+
+    def _create(self, name: str, description: str, where: str) -> dict:
         ids = [r["Id"] for r in self.sf.query_all(build_query(where, select="Id"))["records"]]
         new_list = self.sf.Marketing_List__c.create(
             {"Name": name, "Description__c": description, "Source_Filter__c": where}
@@ -172,6 +199,7 @@ class ToolRunner:
         failed = [r for r in results if not r.get("success")]
         return {
             "list_id": list_id,
+            "name": name,
             "members_added": len(ids) - len(failed),
             "members_failed": len(failed),
         }

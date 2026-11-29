@@ -1,3 +1,4 @@
 anthropic>=0.40
 simple-salesforce>=1.12
 pytest>=8
+streamlit>=1.40

@@ -81,6 +81,15 @@ Things to try:
 
 The `[tool]` lines show every call the agent makes. Transcripts are saved in `logs/`.
 
+### 4b. Or use the web version
+```bash
+streamlit run app.py
+```
+It opens in your browser at <http://localhost:8501>. You get the same agent with a
+nicer screen: example requests to click, a table of sample contacts, a "What the
+agent did" panel showing each filter it tried, and a **Create list** button in place
+of typing `yes`. Press **Ctrl+C** in the terminal to stop it.
+
 ### 5. Measure it
 ```bash
 python evals/run_evals.py
@@ -122,6 +131,7 @@ of each run go in `evals/results/`.
 | `agent/guardrails.py` | Filter validation and query building |
 | `agent/salesforce.py` | Connects using your `sf` CLI login |
 | `chat.py` | Terminal chat |
+| `app.py` | Web version (Streamlit) |
 | `evals/` | Test cases and scorer |
 | `tests/` | Offline unit tests |
 | `scripts/seed_data.py` | Fake data generator (`--wipe` to reset) |
